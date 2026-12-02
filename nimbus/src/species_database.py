@@ -241,10 +241,15 @@ class DataBase:
                 tc = 905
                 wh2so4 = 80
                 H = 4.184e7 * (23624.8 - (1.4208e8)/(4798.69 + (wh2so4 - 105.315)**2))
+                H = np.maximum(0, H)
                 lnp0 = - 10156/t0 + 16.259
                 hfac = - H/self.rgas/temp
                 longfac = 10156*(-1/temp + 1/t0 + 0.38/(tc-t0)*(1 + np.log(t0/temp) - t0/temp))
                 pvap[:] = 1.013e6 * np.exp(lnp0 + longfac + hfac)
+
+            elif species == 'NH3':
+                pvap[temp < 195.4] = 10 ** (6.900 - 1588 / temp[temp < 195.4])
+                pvap[temp >= 195.4] = 10 ** (5.201 - 1248 / temp[temp >= 195.4])
 
             elif species == 'S2':
                 pvap[:] = np.exp(16.1 - 14000.0 / temp) * 1e6

@@ -17,6 +17,7 @@ class Nimbus:
     from .src.atmosphere import calc_atmos_struct
     from .src.atmosphere import find_cloud_species
     from .src.solver import set_up_solver
+    from .src.solver import set_initial_condidtions
 
     # ==== import the main computational function
     from .src.compute import compute
