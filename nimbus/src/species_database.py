@@ -248,8 +248,8 @@ class DataBase:
                 pvap[:] = 1.013e6 * np.exp(lnp0 + longfac + hfac)
 
             elif species == 'NH3':
-                pvap[temp < 195.4] = 10 ** (6.900 - 1588 / temp[temp < 195.4])
-                pvap[temp >= 195.4] = 10 ** (5.201 - 1248 / temp[temp >= 195.4])
+                pvap[temp < 195.4] = 10 ** (6.900 - 1588 / temp[temp < 195.4]) * 1e6
+                pvap[temp >= 195.4] = 10 ** (5.201 - 1248 / temp[temp >= 195.4]) * 1e6
 
             elif species == 'S2':
                 pvap[:] = np.exp(16.1 - 14000.0 / temp) * 1e6
