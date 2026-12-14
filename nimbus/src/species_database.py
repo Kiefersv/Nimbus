@@ -239,7 +239,7 @@ class DataBase:
             elif species == 'H2SO4': # Gao et al. (2014)
                 t0 = 340
                 tc = 905
-                wh2so4 = 80
+                wh2so4 = 80  # water fraction fixed at 80
                 H = 4.184e7 * (23624.8 - (1.4208e8)/(4798.69 + (wh2so4 - 105.315)**2))
                 H = np.maximum(0, H)
                 lnp0 = - 10156/t0 + 16.259
