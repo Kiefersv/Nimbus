@@ -5,6 +5,7 @@ import unittest
 import numpy as np
 from mienet import MieNet
 from nimbus import Nimbus, DataBase, find_cloud_species
+from nimbus.src.subfunctions import aoftf, warn
 
 # ==== Example values
 temperature = np.asarray([775, 951, 1073, 1111, 1540, 2654])  # [K]
@@ -12,7 +13,7 @@ pressure = np.asarray([1e-8, 1e-7, 1e-6, 1e-5, 1e-4, 1e-3])  # [bar]
 kzz = np.ones_like(pressure) * 1e9  # [cm2/s]
 gravity = 10**2.49  # [cm/s2]
 mmw = 2.34  # [amu]
-species = 'SiO'
+species = 'SiO'  # condensation species
 deepmmr = 1e-3  # [g/g]
 
 def test_nimbus():
@@ -68,9 +69,9 @@ def test_nimbus():
     obj = Nimbus(working_dir=os.path.dirname(__file__) + '/working/', verbose=True)
     obj.set_up_atmosphere(temperature, pressure, kzz, mmw, gravity, species, deepmmr)
     obj.set_up_solver()
-    ds = obj.compute(typ='full')
-    check(ds, [0.0001550947737573427, 0.0020263800957963235, 1.1334719687814653e-05,
-               13.893025318657784])
+    ds = obj.compute(typ='full', evaluation_time_steps=[1, 1e3, 1e4])
+    check(ds, [7.292882287616103e-30, 0.0020380371384713268, 6.337497448681782e-07,
+               1.3924128143983373e-18])
 
     # ==== Test MCP
     obj = Nimbus(working_dir=os.path.dirname(__file__) + '/working/', verbose=True)
@@ -133,6 +134,10 @@ def test_nimbus():
     assert np.isclose(np.sum(obj2.temp), 8104)
     assert obj2.isset_initialisation
     obj2.set_up_from_previous_run(ds_prev=ds)
+    assert np.isclose(np.sum(obj2.pres), 1111.11)
+    assert np.isclose(np.sum(obj2.temp), 8104)
+    assert obj2.isset_initialisation
+    obj2.set_up_from_previous_run(load_from_tag='last_run')
     assert np.isclose(np.sum(obj2.pres), 1111.11)
     assert np.isclose(np.sum(obj2.temp), 8104)
     assert obj2.isset_initialisation
@@ -219,7 +224,7 @@ def test_spectra():
     assert np.isclose(np.sum(df_cloud['wavenumber']), 6849905.947614839)
 
     # ==== test alternative inputs
-    obj = Nimbus(working_dir=os.path.dirname(__file__) + '/working/')
+    obj = Nimbus(working_dir=os.path.dirname(__file__) + '/working/', mute=True)
     obj.set_up_atmosphere(temperature, pressure, kzz, mmw, gravity, species2, deepmmr)
     ds_out = obj.compute(typ='iterate', max_iterations=3)
     ma = MieNet(use_ai=False)
@@ -278,7 +283,6 @@ def test_asserts():
     with testcase.assertRaises(ValueError):
         obj.set_up_atmosphere([1], [1, 2], [2], 1e4, 1, **ins)
 
-
     # ==== errors if atmospehre is not setup
     with testcase.assertRaises(ValueError):
         obj.set_up_solver()
@@ -288,6 +292,10 @@ def test_asserts():
         obj.load_previous_run()
     with testcase.assertRaises(ValueError):
         obj.set_up_from_previous_run()
+
+    # ==== errors if atmospehre is not setup
+    with testcase.assertRaises(ValueError):
+        aoftf('a string')
 
     # ==== value errors in database
     ds = DataBase()
@@ -300,5 +308,6 @@ def test_asserts():
 def test_additional_functions():
     """ Test helper functions """
     specs = find_cloud_species(temperature, pressure)
-    test = ['Al2O3', 'CaTiO3', 'Cr', 'Fe', 'FeO', 'MgSiO3', 'Mg2SiO4', 'MnS', 'SiO', 'SiO2', 'TiO2']
+    test = ['Al2O3', 'CaTiO3', 'Cr', 'Fe', 'FeO', 'MgSiO3', 'Mg2SiO4',
+            'MnS', 'SiO', 'SiO2', 'TiO2']
     assert set(specs) == set(test)
