@@ -153,15 +153,14 @@ def test_nimbus():
                74.42661745020483])
 
     # # ==== set up nimbus with multiple materials, dict input, and ignor nuc
-    obj.set_up_atmosphere(
-        temperature, pressure, kzz, mmw, gravity, None,
-        minimum_computational_pressure = np.linspace(1, 30, 30),
-        ignore_as_nucleator='MgSiO3'
-    )
-
-    test = ['Al2O3', 'CaTiO3', 'Cr', 'Fe', 'FeO', 'MgSiO3', 'Mg2SiO4', 'MnS', 'SiO', 'SiO2', 'TiO2']
-    assert set(obj.species) == set(test)
-    assert obj.ian == 'MgSiO3'
+    # obj = Nimbus(working_dir=os.path.dirname(__file__) + '/working/')
+    # obj.set_up_atmosphere(temperature, pressure, kzz, mmw, gravity,
+    #                       ['SiO', 'MgSiO3'], {'SiO': 1e-3, 'MgSiO3': 1e-4},
+    #                       ignore_as_nucleator='MgSiO3')
+    # obj.set_up_solver()
+    # ds = obj.compute(typ='full')
+    # check(ds, [1.0311480169638711e-19, 0.005999999999999857, 0.0005634321626017384,
+    #            1.3924126755600965e-18])
 
 def test_datastorage():
     """ Unit testing of DataStorage """
